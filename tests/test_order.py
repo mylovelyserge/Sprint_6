@@ -1,6 +1,5 @@
 import pytest
 import allure
-from selenium.webdriver.support.ui import WebDriverWait
 
 from pages.main_page import MainPage
 from pages.order_page import OrderPage
@@ -60,8 +59,8 @@ class TestOrder:
             main.click_logo_scooter()
 
         with allure.step("Проверяем, что открылась главная страница"):
-            assert driver.current_url == Config.BASE_URL, (
-                f"Ожидали URL {Config.BASE_URL}, получили {driver.current_url}"
+            assert main.get_current_url() == Config.BASE_URL, (
+                f"Ожидали URL {Config.BASE_URL}, получили {main.get_current_url()}"
             )
 
     @allure.story("Логотип Яндекса открывает новую вкладку")
@@ -73,12 +72,11 @@ class TestOrder:
             new_handle = main.click_logo_yandex()
 
         with allure.step("Переключаемся на новую вкладку и ждём загрузки"):
-            driver.switch_to.window(new_handle)
-            WebDriverWait(driver, 10).until(
-                lambda d: d.current_url != "about:blank"
-            )
+            main.switch_to_window(new_handle)
+            main.wait_for_url_not_blank()
 
         with allure.step("Проверяем, что открылся сайт Яндекса"):
-            assert "ya.ru" in driver.current_url or "yandex" in driver.current_url, (
-                f"Ожидали ya.ru или yandex в URL, получили: {driver.current_url}"
+            current_url = main.get_current_url()
+            assert "ya.ru" in current_url or "yandex" in current_url, (
+                f"Ожидали ya.ru или yandex в URL, получили: {current_url}"
             )

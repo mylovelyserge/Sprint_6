@@ -65,8 +65,19 @@ class BasePage:
         except TimeoutException:
             return False
 
+    def get_current_url(self):
+        return self.driver.current_url
+
     def wait_for_new_window(self, current_handles, timeout=WAIT_TIMEOUT):
         WebDriverWait(self.driver, timeout).until(
             lambda d: len(d.window_handles) > len(current_handles)
         )
         return [h for h in self.driver.window_handles if h not in current_handles][0]
+
+    def switch_to_window(self, handle):
+        self.driver.switch_to.window(handle)
+
+    def wait_for_url_not_blank(self, timeout=WAIT_TIMEOUT):
+        WebDriverWait(self.driver, timeout).until(
+            lambda d: d.current_url != "about:blank"
+        )
